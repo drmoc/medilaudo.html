@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MediLaudo - Laudos Auxiliares</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#5D5CDE',
+                        medical: {
+                            blue: '#1e40af',
+                            green: '#059669',
+                            red: '#dc2626',
+                            gray: '#6b7280'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .input-style {
+            @apply text-base px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:ring-primary focus:border-primary dark:bg-gray-700 dark:text-white transition-colors;
+        }
+    </style>
+</head>
+<body class="h-full bg-gray-50 dark:bg-gray-900 transition-colors duration-200">
+    <div id="app" class="min-h-full">
+        <header class="bg-white dark:bg-gray-800 shadow-sm sticky top-0 z-10">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex justify-between items-center h-16">
+                    <div class="flex items-center">
+                        <div class="flex-shrink-0">
+                            <div class="h-8 w-8 bg-primary rounded-lg flex items-center justify-center">
+                                <i data-lucide="stethoscope" class="h-5 w-5 text-white"></i>
+                            </div>
+                        </div>
+                        <div class="ml-3">
+                            <h1 class="text-lg font-semibold text-gray-900 dark:text-white">MediLaudo</h1>
+                            <p class="text-xs text-gray-500 dark:text-gray-400">Laudos Auxiliares com IA</p>
+                        </div>
+                    </div>
+                    <nav class="hidden md:flex space-x-4">
+                        <button id="upload-btn" class="nav-btn bg-primary text-white px-4 py-2 rounded-lg text-sm font-medium">
+                            Novo Exame
+                        </button>
+                        <button id="history-btn" class="nav-btn text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white px-4 py-2 rounded-lg text-sm font-medium">
+                            Histórico
+                        </button>
+                    </nav>
+                </div>
+            </div>
+        </header>
+
+        <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <div id="upload-section" class="space-y-6">
+                 <div class="bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-lg p-4">
+                    <div class="flex">
+                        <div class="flex-shrink-0">
+                            <i data-lucide="alert-triangle" class="h-5 w-5 text-yellow-400"></i>
+                        </div>
+                        <div class="ml-3">
+                            <h3 class="text-sm font-medium text-yellow-800 dark:text-yellow-200">
+                                Aviso Importante - Protótipo Demonstrativo
+                            </h3>
+                            <div class="mt-2 text-sm text-yellow-700 dark:text-yellow-300">
+                                <p><strong>Este é um protótipo funcional para demonstrar um motor de regras.</strong> Não possui IA real e não deve ser usado para fins diagnósticos. Qualquer implementação real requer validação clínica e regulatória.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white dark:bg-gray-800 rounded-lg shadow">
+                    <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
+                        <h2 class="text-lg font-medium text-gray-900 dark:text-white">Novo Exame</h2>
+                        <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">Selecione o tipo de exame e preencha os parâmetros</p>
+                    </div>
+                    
+                    <div class="p-6 space-y-6">
+                        <div>
+                            <label class="text-sm font-medium text-gray-700 dark:text-gray-300">Tipo de Exame</label>
+                            <div class="mt-2 grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div class="exam-type-card relative rounded-lg border-2 border-gray-200 dark:border-gray-600 p-4 cursor-pointer hover:border-primary transition-colors" data-type="ecg">
+                                    <div class="flex items-center space-x-3">
+                                        <div class="flex-shrink-0"><i data-lucide="activity" class="h-6 w-6 text-medical-blue"></i></div>
+                                        <div>
+                                            <h3 class="text-sm font-medium text-gray-900 dark:text-white">Eletrocardiograma (ECG)</h3>
+                                            <p class="text-xs text-gray-500 dark:text-gray-400">Análise por parâmetros</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="exam-type-card relative rounded-lg border-2 border-gray-200 dark:border-gray-600 p-4 cursor-pointer hover:border-primary transition-colors" data-type="rx">
+                                    <div class="flex items-center space-x-3">
+                                        <div class="flex-shrink-0"><i data-lucide="scan" class="h-6 w-6 text-medical-blue"></i></div>
+                                        <div>
+                                            <h3 class="text-sm font-medium text-gray-900 dark:text-white">RX de Tórax</h3>
+                                            <p class="text-xs text-gray-500 dark:text-gray-400">Análise simulada</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="ecg-questions-form" class="hidden space-y-6 rounded-lg border-2 border-primary/50 dark:border-primary/40 p-6 bg-blue-50/50 dark:bg-gray-800">
+                            <h3 class="text-lg font-semibold text-gray-900 dark:text-white border-b pb-2 border-primary/30">Análise Detalhada do Eletrocardiograma</h3>
+                            
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div>
+                                    <label for="ecg-rhythm" class="block text-sm font-medium text-gray-700 dark:text-gray-300">1. Ritmo Cardíaco</label>
+                                    <select id="ecg-rhythm" class="mt-1 block w-full input-style">
+                                        <option value="regular">Regular</option>
+                                        <option value="irregular">Irregular</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label for="ecg-fc" class="block text-sm font-medium text-gray-700 dark:text-gray-300">2. Frequência Cardíaca (bpm)</label>
+                                    <input type="number" id="ecg-fc" placeholder="Ex: 75" class="mt-1 block w-full input-style">
+                                </div>
+                            </div>
+                        
+                            <div class="space-y-2">
+                                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">3. Onda P</label>
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                    <select id="ecg-p-presente" class="block w-full input-style">
+                                        <option value="sim">Presente e precede cada QRS</option>
+                                        <option value="nem_sempre">Presente, mas nem sempre precede QRS</option>
+                                        <option value="nao">Ausente</option>
+                                    </select>
+                                    <select id="ecg-p-morfologia" class="block w-full input-style">
+                                        <option value="normal">Morfologia Normal</option>
+                                        <option value="apiculada">Apiculada (pulmonale)</option>
+                                        <option value="entalhada">Entalhada (mitrale)</option>
+                                    </select>
+                                </div>
+                            </div>
+                        
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div>
+                                    <label for="ecg-pr-quadradinhos" class="block text-sm font-medium text-gray-700 dark:text-gray-300">4. Intervalo PR (nº quadradinhos)</label>
+                                    <input type="number" id="ecg-pr-quadradinhos" placeholder="Normal: 3 a 5" class="mt-1 block w-full input-style">
+                                </div>
+                                <div>
+                                    <label for="ecg-qrs-quadradinhos" class="block text-sm font-medium text-gray-700 dark:text-gray-300">5. Duração QRS (nº quadradinhos)</label>
+                                    <input type="number" id="ecg-qrs-quadradinhos" placeholder="Normal: até 2.5" class="mt-1 block w-full input-style">
+                                </div>
+                            </div>
+                        
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div>
+                                    <label for="ecg-st-segmento" class="block text-sm font-medium text-gray-700 dark:text-gray-300">6. Segmento ST</label>
+                                    <select id="ecg-st-segmento" class="mt-1 block w-full input-style">
+                                        <option value="normal">Nivelado (Normal)</option>
+                                        <option value="supra">Supradesnivelado</option>
+                                        <option value="infra">Infradesnivelado</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label for="ecg-t-onda" class="block text-sm font-medium text-gray-700 dark:text-gray-300">7. Onda T</label>
+                                    <select id="ecg-t-onda" class="mt-1 block w-full input-style">
+                                        <option value="normal">Normal</option>
+                                        <option value="apiculada">Apiculada</option>
+                                        <option value="invertida">Invertida</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="text-sm font-medium text-gray-700 dark:text-gray-300">Arquivo do Exame (Opcional)</label>
+                            <div class="mt-2">
+                                <div id="upload-area" class="relative border-2 border-gray-300 dark:border-gray-600 border-dashed rounded-lg p-6 text-center hover:border-gray-400 dark:hover:border-gray-500 transition-colors cursor-pointer">
+                                    <input type="file" id="file-input" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" accept=".png,.jpg,.jpeg,.xml,.dcm">
+                                    <i data-lucide="upload" class="mx-auto h-12 w-12 text-gray-400"></i>
+                                    <div class="mt-4">
+                                        <p class="text-sm text-gray-600 dark:text-gray-400">
+                                            <span class="font-medium">Clique para selecionar</span> ou arraste o arquivo
+                                        </p>
+                                        <p class="text-xs text-gray-500 dark:text-gray-500 mt-1">
+                                            PNG, JPG, XML, DICOM até 10MB
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bg-gray-50 dark:bg-gray-700 rounded-lg p-4">
+                            <div class="flex items-start">
+                                <input type="checkbox" id="privacy-check" class="h-4 w-4 text-primary focus:ring-primary border-gray-300 rounded mt-1">
+                                <label for="privacy-check" class="ml-3 text-sm text-gray-700 dark:text-gray-300">
+                                    Declaro que os dados são para fins de demonstração e concordo com os termos de uso.
+                                </label>
+                            </div>
+                        </div>
+
+                        <button id="analyze-btn" class="w-full bg-primary text-white py-3 px-4 rounded-lg font-medium hover:bg-primary/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed" disabled>
+                            <span class="flex items-center justify-center">
+                                <i data-lucide="brain" class="h-5 w-5 mr-2"></i>
+                                Analisar Exame
+                            </span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="results-section" class="hidden space-y-6">
+                <div class="bg-white dark:bg-gray-800 rounded-lg shadow">
+                    <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
+                        <h2 class="text-lg font-medium text-gray-900 dark:text-white">Laudo Auxiliar</h2>
+                        <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">Resultado da análise por parâmetros</p>
+                    </div>
+                    <div class="p-6 space-y-6">
+                        <div class="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-4">
+                           <div class="flex">
+                                <div class="flex-shrink-0"><i data-lucide="alert-circle" class="h-5 w-5 text-red-400"></i></div>
+                                <div class="ml-3">
+                                    <h3 class="text-sm font-medium text-red-800 dark:text-red-200">Este é um laudo auxiliar, sem valor diagnóstico</h3>
+                                    <div class="mt-2 text-sm text-red-700 dark:text-red-300"><p>Deve ser validado por médico responsável. Não substitui avaliação clínica profissional.</p></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div id="analysis-results"></div>
+                        <div class="flex flex-col sm:flex-row space-y-3 sm:space-y-0 sm:space-x-3">
+                            <button id="download-pdf" class="flex-1 bg-medical-blue text-white py-2 px-4 rounded-lg font-medium hover:bg-medical-blue/90 transition-colors">
+                                <span class="flex items-center justify-center"><i data-lucide="download" class="h-4 w-4 mr-2"></i> Baixar PDF</span>
+                            </button>
+                            <button id="new-analysis" class="flex-1 bg-gray-600 text-white py-2 px-4 rounded-lg font-medium hover:bg-gray-700 transition-colors">
+                                <span class="flex items-center justify-center"><i data-lucide="plus" class="h-4 w-4 mr-2"></i> Nova Análise</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="history-section" class="hidden">
+                 <div class="bg-white dark:bg-gray-800 rounded-lg shadow">
+                    <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
+                        <h2 class="text-lg font-medium text-gray-900 dark:text-white">Histórico de Exames</h2>
+                        <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">Laudos auxiliares anteriores</p>
+                    </div>
+                    <div class="p-6">
+                        <div id="history-list" class="space-y-4"></div>
+                    </div>
+                 </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Dark mode setup
+        if (localStorage.getItem('theme') === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            document.documentElement.classList.add('dark')
+        } else {
+            document.documentElement.classList.remove('dark')
+        }
+
+        // Initialize Lucide icons
+        lucide.createIcons();
+
+        // App state
+        let currentExamType = '';
+        let selectedFile = null;
+        let analysisHistory = JSON.parse(localStorage.getItem('medilaudoHistory') || '[]');
+
+        // DOM elements
+        const uploadSection = document.getElementById('upload-section');
+        const resultsSection = document.getElementById('results-section');
+        const historySection = document.getElementById('history-section');
+        const uploadBtn = document.getElementById('upload-btn');
+        const historyBtn = document.getElementById('history-btn');
+        const fileInput = document.getElementById('file-input');
+        const uploadArea = document.getElementById('upload-area');
+        const analyzeBtn = document.getElementById('analyze-btn');
+        const privacyCheck = document.getElementById('privacy-check');
+        const ecgForm = document.getElementById('ecg-questions-form');
+
+        // Navigation
+        function showSection(section) {
+            uploadSection.classList.add('hidden');
+            resultsSection.classList.add('hidden');
+            historySection.classList.add('hidden');
+            
+            const targetSection = document.getElementById(`${section}-section`);
+            if(targetSection) targetSection.classList.remove('hidden');
+        }
+
+        function updateNavigation(active) {
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('bg-primary', 'text-white');
+                btn.classList.add('text-gray-600', 'dark:text-gray-300');
+            });
+            const activeBtn = document.getElementById(`${active}-btn`);
+            if (activeBtn) {
+                activeBtn.classList.add('bg-primary', 'text-white');
+                activeBtn.classList.remove('text-gray-600', 'dark:text-gray-300');
+            }
+        }
+
+        uploadBtn.addEventListener('click', () => { showSection('upload'); updateNavigation('upload'); });
+        historyBtn.addEventListener('click', () => { showSection('history'); updateNavigation('history'); renderHistory(); });
+        
+        // Exam type selection
+        document.querySelectorAll('.exam-type-card').forEach(card => {
+            card.addEventListener('click', () => {
+                document.querySelectorAll('.exam-type-card').forEach(c => c.classList.remove('border-primary', 'bg-blue-50', 'dark:bg-blue-900/20'));
+                card.classList.add('border-primary', 'bg-blue-50', 'dark:bg-blue-900/20');
+                
+                currentExamType = card.dataset.type;
+                
+                if (currentExamType === 'ecg') {
+                    ecgForm.classList.remove('hidden');
+                } else {
+                    ecgForm.classList.add('hidden');
+                }
+                checkFormValidation();
+            });
+        });
+
+        // File upload handling
+        fileInput.addEventListener('change', (e) => handleFile(e.target.files[0]));
+        uploadArea.addEventListener('dragover', (e) => { e.preventDefault(); uploadArea.classList.add('border-primary'); });
+        uploadArea.addEventListener('dragleave', (e) => { e.preventDefault(); uploadArea.classList.remove('border-primary'); });
+        uploadArea.addEventListener('drop', (e) => { e.preventDefault(); uploadArea.classList.remove('border-primary'); handleFile(e.dataTransfer.files[0]); });
+
+        function handleFile(file) {
+            if (file) {
+                selectedFile = file;
+                uploadArea.innerHTML = `<i data-lucide="file-check" class="mx-auto h-12 w-12 text-green-400"></i><div class="mt-4"><p class="text-sm font-medium text-gray-600 dark:text-gray-400">${file.name}</p></div>`;
+                lucide.createIcons();
+                checkFormValidation();
+            }
+        }
+
+        privacyCheck.addEventListener('change', checkFormValidation);
+
+        function checkFormValidation() {
+            const isFormValid = currentExamType && privacyCheck.checked;
+            analyzeBtn.disabled = !isFormValid;
+        }
+
+        // Analysis logic
+        analyzeBtn.addEventListener('click', async () => {
+            analyzeBtn.disabled = true;
+            analyzeBtn.innerHTML = `<span class="flex items-center justify-center"><div class="animate-spin rounded-full h-5 w-5 border-b-2 border-white mr-2"></div> Analisando...</span>`;
+            
+            await new Promise(resolve => setTimeout(resolve, 1500)); // Simulate processing
+
+            let result;
+            if (currentExamType === 'ecg') {
+                const analysisParams = {
+                    rhythm: document.getElementById('ecg-rhythm').value,
+                    fc: parseFloat(document.getElementById('ecg-fc').value) || 0,
+                    pPresente: document.getElementById('ecg-p-presente').value,
+                    pMorfologia: document.getElementById('ecg-p-morfologia').value,
+                    prQuadradinhos: parseFloat(document.getElementById('ecg-pr-quadradinhos').value) || 0,
+                    qrsQuadradinhos: parseFloat(document.getElementById('ecg-qrs-quadradinhos').value) || 0,
+                    stSegmento: document.getElementById('ecg-st-segmento').value,
+                    tOnda: document.getElementById('ecg-t-onda').value,
+                };
+                result = generateECGReport(analysisParams);
+            } else {
+                result = generateMockRxReport();
+            }
+            
+            saveToHistory(result);
+            renderResults(result);
+            showSection('results');
+        });
+
+        // The "Brain" - Rules Engine for ECG
+        function generateECGReport(params) {
+            const MS_PER_SQUARE = 40;
+            const pr_ms = params.prQuadradinhos * MS_PER_SQUARE;
+            const qrs_ms = params.qrsQuadradinhos * MS_PER_SQUARE;
+
+            let findings = [];
+            let diagnoses = new Set();
+
+            // Rule 1: Heart Rate
+            if (params.fc < 50 && params.fc > 0) {
+                diagnoses.add("Bradicardia");
+                findings.push({ name: `Frequência Cardíaca Baixa (${params.fc} bpm)`, status: 'attention' });
+            } else if (params.fc > 100) {
+                diagnoses.add("Taquicardia");
+                findings.push({ name: `Frequência Cardíaca Alta (${params.fc} bpm)`, status: 'attention' });
+            } else if (params.fc > 0) {
+                findings.push({ name: `Frequência Cardíaca Normal (${params.fc} bpm)`, status: 'normal' });
+            }
+
+            // Rule 2: Rhythm & P-Wave (for Atrial Fibrillation)
+            if (params.rhythm === 'irregular' && params.pPresente === 'nao') {
+                diagnoses.add("Fibrilação Atrial");
+                findings.push({ name: "Ritmo Irregularmente Irregular", status: 'attention' });
+                findings.push({ name: "Ondas P não identificáveis", status: 'attention' });
+            } else {
+                findings.push({ name: `Ritmo ${params.rhythm}`, status: params.rhythm === 'regular' ? 'normal' : 'attention' });
+            }
+
+            // Rule 3: PR Interval (AV Blocks)
+            if (pr_ms > 200) {
+                diagnoses.add("Bloqueio AV de 1º Grau");
+                findings.push({ name: `Intervalo PR Prolongado (${pr_ms.toFixed(0)} ms)`, status: 'attention' });
+            } else if (pr_ms > 0) {
+                findings.push({ name: `Intervalo PR Normal (${pr_ms.toFixed(0)} ms)`, status: 'normal' });
+            }
+
+            // Rule 4: QRS Duration (Bundle Branch Blocks)
+            if (qrs_ms > 120) {
+                diagnoses.add("Bloqueio de Ramo (QRS Alargado)");
+                findings.push({ name: `Complexo QRS Alargado (${qrs_ms.toFixed(0)} ms)`, status: 'attention' });
+            } else if (qrs_ms > 0) {
+                findings.push({ name: `Complexo QRS Estreito (${qrs_ms.toFixed(0)} ms)`, status: 'normal' });
+            }
+
+            // Rule 5: ST Segment (Ischemia/Injury)
+            if (params.stSegmento === 'supra') {
+                diagnoses.add("Possível Lesão Subepicárdica (Supradesnível de ST)");
+                findings.push({ name: `Supradesnível do Segmento ST`, status: 'attention' });
+            } else if (params.stSegmento === 'infra') {
+                diagnoses.add("Possível Isquemia Subendocárdica (Infradesnível de ST)");
+                findings.push({ name: `Infradesnível do Segmento ST`, status: 'attention' });
+            } else {
+                findings.push({ name: `Segmento ST Nivelado`, status: 'normal' });
+            }
+
+            let finalSummary = '';
+            let finalRecommendations = 'Este é um laudo auxiliar gerado por um sistema especialista. A correlação clínica e a validação por um médico são indispensáveis.';
+
+            if (diagnoses.size > 0) {
+                let diagnosisText = Array.from(diagnoses).join(', ');
+                if (diagnoses.has("Bradicardia") && params.pPresente === 'sim') {
+                    diagnosisText = diagnosisText.replace("Bradicardia", "Bradicardia Sinusal");
+                }
+                finalSummary = `O traçado sugere: ${diagnosisText}.`;
+                finalRecommendations = 'Alterações identificadas requerem avaliação médica especializada. ' + finalRecommendations;
+            } else {
+                finalSummary = 'Análise do eletrocardiograma dentro dos limites da normalidade com base nos parâmetros fornecidos.';
+                findings.push({ name: "ECG Normal", status: 'normal' });
+            }
+
+            return {
+                id: Date.now().toString(),
+                timestamp: new Date(),
+                examType: 'ecg',
+                filename: selectedFile ? selectedFile.name : 'Dados Manuais',
+                type: 'Análise de ECG por Parâmetros',
+                findings,
+                summary: finalSummary,
+                recommendations: finalRecommendations
+            };
+        }
+        
+        // Mock report for other exam types
+        function generateMockRxReport() {
+            return {
+                id: Date.now().toString(),
+                timestamp: new Date(),
+                examType: 'rx',
+                filename: selectedFile ? selectedFile.name : 'N/A',
+                type: 'RX de Tórax',
+                findings: [
+                    { name: 'Campos Pulmonares Limpos', probability: 0.92, status: 'normal' },
+                    { name: 'Silhueta Cardíaca Normal', probability: 0.87, status: 'normal' },
+                ],
+                summary: 'Análise simulada de radiografia de tórax com campos pulmonares aparentemente limpos.',
+                recommendations: 'Correlacionar com sintomas clínicos. Reavaliação médica necessária para interpretação definitiva.'
+            };
+        }
+
+        // UI Rendering
+        function renderResults(result) {
+            const analysisResults = document.getElementById('analysis-results');
+            analysisResults.innerHTML = `
+                <div class="space-y-6">
+                    <div>
+                        <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">Achados Identificados</h3>
+                        <div class="space-y-3">
+                            ${result.findings.map(finding => `
+                                <div class="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-700/50 rounded-lg">
+                                    <div class="flex items-center space-x-3">
+                                        <i data-lucide="${finding.status === 'normal' ? 'check-circle' : 'alert-circle'}" class="h-5 w-5 ${finding.status === 'normal' ? 'text-green-500' : 'text-yellow-500'}"></i>
+                                        <p class="text-sm font-medium text-gray-900 dark:text-white">${finding.name}</p>
+                                    </div>
+                                </div>`).join('')}
+                        </div>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-3">Resumo da Análise</h3>
+                        <div class="bg-gray-50 dark:bg-gray-700/50 rounded-lg p-4"><p class="text-sm text-gray-700 dark:text-gray-300">${result.summary}</p></div>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-3">Recomendações</h3>
+                        <div class="bg-blue-50 dark:bg-blue-900/20 rounded-lg p-4"><p class="text-sm text-blue-700 dark:text-blue-300">${result.recommendations}</p></div>
+                    </div>
+                </div>`;
+            lucide.createIcons();
+        }
+
+        function saveToHistory(result) {
+            analysisHistory.unshift(result);
+            if (analysisHistory.length > 50) analysisHistory.pop();
+            localStorage.setItem('medilaudoHistory', JSON.stringify(analysisHistory));
+        }
+
+        function renderHistory() {
+            const historyList = document.getElementById('history-list');
+            if (analysisHistory.length === 0) {
+                historyList.innerHTML = `<div class="text-center py-8"><i data-lucide="file-x" class="mx-auto h-12 w-12 text-gray-400"></i><p class="mt-4 text-sm text-gray-600 dark:text-gray-400">Nenhum exame realizado ainda</p></div>`;
+            } else {
+                historyList.innerHTML = analysisHistory.map(item => `
+                    <div class="border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center space-x-3">
+                                <i data-lucide="${item.examType === 'ecg' ? 'activity' : 'scan'}" class="h-5 w-5 text-medical-blue"></i>
+                                <div>
+                                    <h3 class="text-sm font-medium text-gray-900 dark:text-white">${item.type}</h3>
+                                    <p class="text-xs text-gray-500 dark:text-gray-400">${new Date(item.timestamp).toLocaleString('pt-BR')}</p>
+                                </div>
+                            </div>
+                            <button onclick="viewResult('${item.id}')" class="text-primary hover:text-primary/80 text-sm font-medium">Ver Laudo</button>
+                        </div>
+                    </div>`).join('');
+            }
+            lucide.createIcons();
+        }
+
+        function viewResult(id) {
+            const result = analysisHistory.find(item => item.id === id);
+            if (result) {
+                renderResults(result);
+                showSection('results');
+                updateNavigation(''); // No nav item is active when viewing from history
+            }
+        }
+
+        function resetForm() {
+            currentExamType = '';
+            selectedFile = null;
+            fileInput.value = '';
+            privacyCheck.checked = false;
+            
+            document.querySelectorAll('.exam-type-card').forEach(c => c.classList.remove('border-primary', 'bg-blue-50', 'dark:bg-blue-900/20'));
+            
+            ecgForm.classList.add('hidden');
+            document.getElementById('ecg-rhythm').value = 'regular';
+            document.getElementById('ecg-fc').value = '';
+            document.getElementById('ecg-p-presente').value = 'sim';
+            document.getElementById('ecg-p-morfologia').value = 'normal';
+            document.getElementById('ecg-pr-quadradinhos').value = '';
+            document.getElementById('ecg-qrs-quadradinhos').value = '';
+            document.getElementById('ecg-st-segmento').value = 'normal';
+            document.getElementById('ecg-t-onda').value = 'normal';
+
+            uploadArea.innerHTML = `<i data-lucide="upload" class="mx-auto h-12 w-12 text-gray-400"></i><div class="mt-4"><p class="text-sm text-gray-600 dark:text-gray-400"><span class="font-medium">Clique para selecionar</span> ou arraste o arquivo</p><p class="text-xs text-gray-500 dark:text-gray-500 mt-1">PNG, JPG, XML, DICOM até 10MB</p></div>`;
+            
+            analyzeBtn.disabled = true;
+            analyzeBtn.innerHTML = `<span class="flex items-center justify-center"><i data-lucide="brain" class="h-5 w-5 mr-2"></i> Analisar Exame</span>`;
+            
+            lucide.createIcons();
+        }
+
+        // Event listeners for results/history page buttons
+        document.getElementById('download-pdf').addEventListener('click', () => alert('Funcionalidade de Download do PDF seria implementada aqui.'));
+        document.getElementById('new-analysis').addEventListener('click', () => { resetForm(); showSection('upload'); updateNavigation('upload'); });
+        
+        // Initialize app
+        updateNavigation('upload');
+    </script>
+</body>
+</html>
